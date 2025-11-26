@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống Đánh giá Rủi ro Ngập lụt - Bản đồ Tương tác</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+    }
+
+    .header h1 {
+      font-size: 1.8em;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    /* Main Container */
+    .main-container {
+      display: flex;
+      height: calc(100vh - 70px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 350px;
+      background: #f8f9fa;
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      z-index: 900;
+    }
+
+    .control-group {
+      margin-bottom: 20px;
+    }
+
+    .control-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 0.95em;
+    }
+
+    .control-group select,
+    .control-group input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1em;
+      transition: border-color 0.3s;
+    }
+
+    .control-group select:focus,
+    .control-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .range-value {
+      display: inline-block;
+      margin-left: 10px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    /* Map Container */
+    #map {
+      flex: 1;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Statistics Panel */
+    .stats-panel {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      max-width: 400px;
+      max-height: 400px;
+      overflow-y: auto;
+      z-index: 800;
+      display: none;
+    }
+
+    .stats-panel.active {
+      display: block;
+    }
+
+    .stats-panel h3 {
+      margin-bottom: 15px;
+      color: #333;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 8px;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .stat-label {
+      font-weight: 600;
+      color: #555;
+    }
+
+    .stat-value {
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    /* Legend */
+    .legend {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      z-index: 800;
+    }
+
+    .legend h4 {
+      margin-bottom: 10px;
+      color: #333;
+      font-size: 0.95em;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 0.9em;
+    }
+
+    .legend-color {
+      width: 30px;
+      height: 20px;
+      border-radius: 4px;
+      margin-right: 8px;
+      border: 1px solid #ddd;
+    }
+
+    /* Loading */
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      display: none;
+    }
+
+    .loading.active {
+      display: block;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Alert */
+    .alert {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .alert.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .alert.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert.active {
+      display: block;
+    }
+
+    /* Info Box on Map */
+    .leaflet-popup-content {
+      margin: 15px;
+      font-size: 14px;
+    }
+
+    .popup-title {
+      font-weight: bold;
+      color: #1e3c72;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .popup-info {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .popup-info:last-child {
+      border-bottom: none;
+    }
+
+    /* Toggle Stats Button */
+    .toggle-stats-btn {
+      position: absolute;
+      top: 80px;
+      right: 10px;
+      z-index: 800;
+      background: white;
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+      padding: 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-stats-btn:hover {
+      background: #f8f9fa;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <div class="header">
+    <h1>🌊 Hệ thống Đánh giá Rủi ro Ngập lụt - Bản đồ Tương tác</h1>
+    <div class="header-controls">
+      <span style="font-size: 0.9em; opacity: 0.9;">Mô hình GIS Không gian</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="main-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2 style="margin-bottom: 20px; color: #333;">⚙️ Tham số Phân tích</h2>
+
+      <div class="alert error" id="errorAlert"></div>
+      <div class="alert success" id="successAlert"></div>
+
+      <div class="control-group">
+        <label for="region">🗺️ Khu vực:</label>
+        <select id="region">
+          <option value="">-- Chọn khu vực --</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="rainfall">🌧️ Lượng mưa (mm): <span class="range-value" id="rainfallValue">100</span></label>
+        <input type="range" id="rainfall" min="10" max="500" value="100" step="10">
+      </div>
+
+      <div class="control-group">
+        <label for="drainage">💧 Khả năng thoát nước: <span class="range-value" id="drainageValue">Trung
+            bình</span></label>
+        <input type="range" id="drainage" min="0.5" max="2.0" value="1.0" step="0.1">
+        <small style="color: #666;">0.5 = Kém | 1.0 = Trung bình | 2.0 = Tốt</small>
+      </div>
+
+      <button class="btn btn-primary" onclick="analyzeFloodRisk()">
+        🔍 Phân tích Rủi ro
+      </button>
+
+      <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 8px; font-size: 0.9em;">
+        <strong>💡 Hướng dẫn:</strong>
+        <ul style="margin-top: 8px; margin-left: 20px;">
+          <li>Chọn khu vực trên bản đồ</li>
+          <li>Điều chỉnh tham số</li>
+          <li>Nhấn "Phân tích Rủi ro"</li>
+          <li>Click vào bản đồ để xem chi tiết</li>
+        </ul>
+      </div>
+
+      <div id="regionInfo"
+        style="margin-top: 15px; padding: 12px; background: white; border-radius: 8px; border-left: 4px solid #667eea; display: none;">
+        <strong>📍 Thông tin khu vực:</strong>
+        <div id="regionInfoContent" style="margin-top: 8px; font-size: 0.9em;"></div>
+      </div>
+    </div>
+
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- Toggle Stats Button -->
+    <div class="toggle-stats-btn" onclick="toggleStats()" title="Hiện/Ẩn thống kê">
+      📊
+    </div>
+
+    <!-- Statistics Panel -->
+    <div class="stats-panel" id="statsPanel">
+      <h3>📊 Thống kê Phân tích</h3>
+      <div id="statsContent"></div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <h4>Mức độ Rủi ro Ngập lụt</h4>
+      <div class="legend-item">
+        <div class="legend-color" style="background: rgba(0, 255, 0, 0.6);"></div>
+        <span>Rất thấp (1)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: rgba(255, 255, 0, 0.6);"></div>
+        <span>Thấp (2)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: rgba(255, 153, 0, 0.6);"></div>
+        <span>Trung bình (3)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: rgba(255, 102, 0, 0.6);"></div>
+        <span>Cao (4)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: rgba(255, 0, 0, 0.6);"></div>
+        <span>Rất cao (5)</span>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p style="text-align: center; color: #666;">Đang xử lý dữ liệu...</p>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Global variables
+    let map;
+    let currentOverlay = null;
+    let currentData = null;
+    let regionMarkers = [];
+
+    // Initialize map
+    function initMap() {
+      // Center on Vietnam
+      map = L.map('map').setView([15.5, 107.5], 6);
+
+      // Add OpenStreetMap tiles
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18
+      }).addTo(map);
+
+      // Add scale
+      L.control.scale().addTo(map);
+
+      // Load regions
+      loadRegions();
+    }
+
+    // Load available regions
+    async function loadRegions() {
+      try {
+        const response = await fetch('/api/regions');
+        const data = await response.json();
+
+        const select = document.getElementById('region');
+        select.innerHTML = '<option value="">-- Chọn khu vực --</option>';
+
+        data.regions.forEach(region => {
+          const option = document.createElement('option');
+          option.value = region.id;
+          option.textContent = region.name;
+          select.appendChild(option);
+
+          // Add marker for each region
+          if (region.location && region.location.lat && region.location.lon) {
+            const marker = L.marker([region.location.lat, region.location.lon])
+              .addTo(map)
+              .bindPopup(`
+                                <div class="popup-title">${region.name}</div>
+                                <p style="margin: 8px 0;">${region.description || ''}</p>
+                                <button onclick="selectRegion('${region.id}')" style="padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 5px;">
+                                    Chọn khu vực này
+                                </button>
+                            `);
+            regionMarkers.push({ id: region.id, marker: marker });
+          }
+        });
+      } catch (error) {
+        showError('Không thể tải danh sách khu vực: ' + error.message);
+      }
+    }
+
+    // Select region
+    function selectRegion(regionId) {
+      document.getElementById('region').value = regionId;
+
+      // Zoom to region
+      const regionMarker = regionMarkers.find(r => r.id === regionId);
+      if (regionMarker) {
+        map.setView(regionMarker.marker.getLatLng(), 13);
+      }
+
+      // Load region info
+      loadRegionInfo(regionId);
+    }
+
+    // Load region info
+    async function loadRegionInfo(regionId) {
+      try {
+        const response = await fetch('/api/regions');
+        const data = await response.json();
+        const region = data.regions.find(r => r.id === regionId);
+
+        if (region) {
+          const infoDiv = document.getElementById('regionInfo');
+          const contentDiv = document.getElementById('regionInfoContent');
+
+          contentDiv.innerHTML = `
+                        <strong>${region.name}</strong><br>
+                        ${region.description || ''}<br>
+                        <small>📍 ${region.location?.name || ''}</small>
+                    `;
+          infoDiv.style.display = 'block';
+        }
+      } catch (error) {
+        console.error('Error loading region info:', error);
+      }
+    }
+
+    // Analyze flood risk
+    async function analyzeFloodRisk() {
+      const region = document.getElementById('region').value;
+      const rainfall = parseFloat(document.getElementById('rainfall').value);
+      const drainage = parseFloat(document.getElementById('drainage').value);
+
+      if (!region) {
+        showError('Vui lòng chọn khu vực!');
+        return;
+      }
+
+      showLoading(true);
+      hideError();
+
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ region, rainfall, drainage })
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+          showError(data.error);
+          return;
+        }
+
+        currentData = data;
+        displayResultsOnMap(data);
+        showSuccess('Phân tích hoàn tất!');
+      } catch (error) {
+        showError('Lỗi phân tích: ' + error.message);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // Display results on map
+    function displayResultsOnMap(data) {
+      // Remove previous overlay
+      if (currentOverlay) {
+        map.removeLayer(currentOverlay);
+      }
+
+      // Get region info
+      const regionInfo = regionMarkers.find(r => r.id === data.region);
+      if (!regionInfo) return;
+
+      const center = regionInfo.marker.getLatLng();
+
+      // Create grid overlay
+      const bounds = calculateBounds(center, data.dimensions.height, data.dimensions.width);
+
+      // Create canvas for overlay
+      const canvas = document.createElement('canvas');
+      canvas.width = data.dimensions.width;
+      canvas.height = data.dimensions.height;
+      const ctx = canvas.getContext('2d');
+
+      // Draw risk data
+      const riskData = data.risk_classes.data;
+      const imageData = ctx.createImageData(canvas.width, canvas.height);
+
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          const risk = riskData[y][x];
+          const color = getRiskColor(risk);
+          const idx = (y * canvas.width + x) * 4;
+          imageData.data[idx] = color.r;
+          imageData.data[idx + 1] = color.g;
+          imageData.data[idx + 2] = color.b;
+          imageData.data[idx + 3] = 180; // Alpha
+        }
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+
+      // Add overlay to map
+      currentOverlay = L.imageOverlay(canvas.toDataURL(), bounds, {
+        opacity: 0.6,
+        interactive: true
+      }).addTo(map);
+
+      // Zoom to region
+      map.fitBounds(bounds);
+
+      // Display statistics
+      displayStatistics(data);
+
+      // Add click handler for point info
+      map.on('click', function (e) {
+        if (currentData) {
+          showPointInfo(e.latlng, bounds, currentData);
+        }
+      });
+    }
+
+    // Calculate bounds for overlay
+    function calculateBounds(center, height, width) {
+      // Approximate: 30m per pixel, convert to degrees
+      const meterPerDegree = 111320; // at equator
+      const heightDeg = (height * 30) / meterPerDegree;
+      const widthDeg = (width * 30) / (meterPerDegree * Math.cos(center.lat * Math.PI / 180));
+
+      return [
+        [center.lat - heightDeg / 2, center.lng - widthDeg / 2],
+        [center.lat + heightDeg / 2, center.lng + widthDeg / 2]
+      ];
+    }        // Get color for risk level
+    function getRiskColor(risk) {
+      const colors = [
+        { r: 200, g: 200, b: 200 },  // 0 - No data
+        { r: 0, g: 255, b: 0 },      // 1 - Very low
+        { r: 255, g: 255, b: 0 },    // 2 - Low
+        { r: 255, g: 153, b: 0 },    // 3 - Medium
+        { r: 255, g: 102, b: 0 },    // 4 - High
+        { r: 255, g: 0, b: 0 }       // 5 - Very high
+      ];
+      return colors[Math.min(Math.floor(risk), 5)];
+    }
+
+    // Show point info
+    function showPointInfo(latlng, bounds, data) {
+      // Convert lat/lng to pixel coordinates
+      const latRange = bounds[1][0] - bounds[0][0];
+      const lngRange = bounds[1][1] - bounds[0][1];
+
+      const y = Math.floor(((bounds[1][0] - latlng.lat) / latRange) * data.dimensions.height);
+      const x = Math.floor(((latlng.lng - bounds[0][1]) / lngRange) * data.dimensions.width);
+
+      if (x >= 0 && x < data.dimensions.width && y >= 0 && y < data.dimensions.height) {
+        const elevation = data.elevation.data[y][x];
+        const slope = data.slope.data[y][x];
+        const waterDepth = data.water_depth.data[y][x];
+        const risk = data.risk_classes.data[y][x];
+        const riskLevels = ['', 'Rất thấp', 'Thấp', 'Trung bình', 'Cao', 'Rất cao'];
+
+        L.popup()
+          .setLatLng(latlng)
+          .setContent(`
+                        <div class="popup-title">📍 Thông tin tại điểm</div>
+                        <div class="popup-info">
+                            <span>Độ cao:</span>
+                            <span><strong>${elevation.toFixed(2)} m</strong></span>
+                        </div>
+                        <div class="popup-info">
+                            <span>Độ dốc:</span>
+                            <span><strong>${slope.toFixed(2)}°</strong></span>
+                        </div>
+                        <div class="popup-info">
+                            <span>Độ ngập dự kiến:</span>
+                            <span><strong>${waterDepth.toFixed(2)} cm</strong></span>
+                        </div>
+                        <div class="popup-info">
+                            <span>Mức rủi ro:</span>
+                            <span style="color: ${risk >= 4 ? 'red' : risk >= 3 ? 'orange' : 'green'}"><strong>${riskLevels[risk]}</strong></span>
+                        </div>
+                    `)
+          .openOn(map);
+      }
+    }
+
+    // Display statistics
+    function displayStatistics(data) {
+      const stats = data.statistics;
+      const statsContent = document.getElementById('statsContent');
+
+      let html = `
+                <div class="stat-item">
+                    <span class="stat-label">Tổng diện tích:</span>
+                    <span class="stat-value">${stats.total_area_km2.toFixed(2)} km²</span>
+                </div>
+                <h4 style="margin-top: 15px; margin-bottom: 10px; color: #555;">Phân bố rủi ro:</h4>
+            `;
+
+      for (const [level, levelData] of Object.entries(stats.risk_distribution)) {
+        if (levelData.percentage > 0) {
+          const emoji = {
+            'Rất thấp': '🟢',
+            'Thấp': '🟡',
+            'Trung bình': '🟠',
+            'Cao': '🟠',
+            'Rất cao': '🔴'
+          }[level] || '⚪';
+
+          html += `
+                        <div class="stat-item">
+                            <span class="stat-label">${emoji} ${level}:</span>
+                            <span class="stat-value">${levelData.percentage.toFixed(1)}%</span>
+                        </div>
+                    `;
+        }
+      }
+
+      statsContent.innerHTML = html;
+      document.getElementById('statsPanel').classList.add('active');
+    }
+
+    // Toggle stats panel
+    function toggleStats() {
+      document.getElementById('statsPanel').classList.toggle('active');
+    }
+
+    // Update range sliders
+    document.getElementById('rainfall').oninput = function () {
+      document.getElementById('rainfallValue').textContent = this.value;
+    };
+
+    document.getElementById('drainage').oninput = function () {
+      const value = parseFloat(this.value);
+      let label = 'Trung bình';
+      if (value < 0.8) label = 'Kém';
+      else if (value > 1.5) label = 'Tốt';
+      document.getElementById('drainageValue').textContent = label;
+    };
+
+    // Region select handler
+    document.getElementById('region').onchange = function () {
+      if (this.value) {
+        selectRegion(this.value);
+      }
+    };
+
+    // Utility functions
+    function showLoading(show) {
+      document.getElementById('loading').classList.toggle('active', show);
+    }
+
+    function showError(message) {
+      const alert = document.getElementById('errorAlert');
+      alert.textContent = message;
+      alert.classList.add('active');
+      setTimeout(() => alert.classList.remove('active'), 5000);
+    }
+
+    function showSuccess(message) {
+      const alert = document.getElementById('successAlert');
+      alert.textContent = message;
+      alert.classList.add('active');
+      setTimeout(() => alert.classList.remove('active'), 3000);
+    }
+
+    function hideError() {
+      document.getElementById('errorAlert').classList.remove('active');
+      document.getElementById('successAlert').classList.remove('active');
+    }
+
+    // Initialize on load
+    window.onload = function () {
+      initMap();
+    };
+  </script>
+</body>
+
+</html>

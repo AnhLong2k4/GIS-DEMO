@@ -1,0 +1,27 @@
+{
+  "name": "Hà Nội (Vùng trũng)",
+  "description": "Khu vực nội thành Hà Nội, gần sông Hồng. Một số khu vực trũng hay bị ngập trong mùa mưa bão.",
+  "cell_size": 30.0,
+  "location": {
+    "lat": 21.0285,
+    "lon": 105.8542,
+    "name": "Hoàn Kiếm, Hà Nội",
+    "region": "Đồng bằng Bắc Bộ"
+  },
+  "characteristics": {
+    "terrain": "Đồng bằng ven sông",
+    "elevation_range": "3-15m",
+    "drainage": "Trung bình",
+    "flood_frequency": "Trung bình (2-4 lần/năm)",
+    "soil_type": "Phù sa sông Hồng",
+    "land_use": "Đô thị"
+  },
+  "flood_risk": {
+    "level": "Trung bình đến Cao",
+    "main_causes": [
+      "Mưa lớn cục bộ",
+      "Thoát nước đô thị kém",
+      "Một số khu vực trũng"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "TP. Hồ Chí Minh (Trung tâm)",
+  "description": "Khu vực trung tâm TPHCM, gần sông Sài Gòn. Độ cao thấp, nhiều khu vực trũng, thường xuyên ngập úng trong mùa mưa.",
+  "cell_size": 30.0,
+  "location": {
+    "lat": 10.7769,
+    "lon": 106.7009,
+    "name": "Quận 1, TPHCM",
+    "region": "Đông Nam Bộ"
+  },
+  "characteristics": {
+    "terrain": "Đồng bằng ven sông",
+    "elevation_range": "0.5-10m",
+    "drainage": "Kém",
+    "flood_frequency": "Cao (5-8 lần/năm)",
+    "soil_type": "Phù sa",
+    "land_use": "Đô thị đông dân"
+  },
+  "flood_risk": {
+    "level": "Cao",
+    "main_causes": [
+      "Triều cường",
+      "Mưa lớn",
+      "Thoát nước kém",
+      "Nền đất thấp"
+    ],
+    "affected_areas": [
+      "Quận 1",
+      "Quận 3",
+      "Quận 4",
+      "Quận 5"
+    ]
+  }
+}

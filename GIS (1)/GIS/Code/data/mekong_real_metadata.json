@@ -1,0 +1,28 @@
+{
+  "name": "Đồng bằng sông Cửu Long",
+  "description": "Vùng đồng bằng thấp, nhiều kênh rạch, ngập lụt thường xuyên theo mùa nước nổi.",
+  "cell_size": 30.0,
+  "location": {
+    "lat": 10.25,
+    "lon": 105.9667,
+    "name": "Cần Thơ/An Giang",
+    "region": "Đồng bằng sông Cửu Long"
+  },
+  "characteristics": {
+    "terrain": "Đồng bằng rất thấp",
+    "elevation_range": "0.2-3m",
+    "drainage": "Rất kém",
+    "flood_frequency": "Rất cao (mùa nước nổi)",
+    "soil_type": "Phù sa sông Cửu Long",
+    "land_use": "Nông nghiệp, nuôi trồng thủy sản"
+  },
+  "flood_risk": {
+    "level": "Rất cao",
+    "main_causes": [
+      "Nước lũ từ thượng nguồn",
+      "Triều cường",
+      "Địa hình thấp",
+      "Hệ thống kênh rạch"
+    ]
+  }
+}

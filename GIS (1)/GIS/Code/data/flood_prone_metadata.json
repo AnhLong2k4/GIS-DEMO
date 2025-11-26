@@ -1,0 +1,16 @@
+{
+  "name": "Khu vực Hay Ngập lụt",
+  "description": "Vùng đồng bằng thấp, nhiều vùng trũng, thoát nước kém. Thường xuyên bị ngập trong mùa mưa.",
+  "cell_size": 30.0,
+  "location": {
+    "lat": 10.8231,
+    "lon": 106.6297,
+    "name": "Mô phỏng khu vực TPHCM"
+  },
+  "characteristics": {
+    "terrain": "Đồng bằng thấp",
+    "elevation_range": "3-7m",
+    "drainage": "Kém",
+    "flood_frequency": "Cao"
+  }
+}

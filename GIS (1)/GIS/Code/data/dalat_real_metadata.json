@@ -1,0 +1,26 @@
+{
+  "name": "Đà Lạt (Cao nguyên)",
+  "description": "Khu vực cao nguyên Lâm Viên, độ cao 1400-1600m. Địa hình dốc, thoát nước tốt, hiếm khi ngập lụt.",
+  "cell_size": 30.0,
+  "location": {
+    "lat": 11.9404,
+    "lon": 108.4583,
+    "name": "Đà Lạt, Lâm Đồng",
+    "region": "Tây Nguyên"
+  },
+  "characteristics": {
+    "terrain": "Cao nguyên, đồi núi",
+    "elevation_range": "1400-1600m",
+    "drainage": "Rất tốt",
+    "flood_frequency": "Rất thấp",
+    "soil_type": "Đất đỏ bazan",
+    "land_use": "Nông nghiệp, du lịch"
+  },
+  "flood_risk": {
+    "level": "Rất thấp",
+    "main_causes": [
+      "Hiếm khi xảy ra ngập",
+      "Chỉ có thể ngập cục bộ tại thung lũng"
+    ]
+  }
+}

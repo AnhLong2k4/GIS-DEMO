@@ -1,0 +1,16 @@
+{
+  "name": "Khu vực Ít Ngập lụt",
+  "description": "Vùng cao, địa hình dốc, thoát nước tốt. Ít khi bị ngập lụt.",
+  "cell_size": 30.0,
+  "location": {
+    "lat": 10.95,
+    "lon": 106.8,
+    "name": "Mô phỏng khu vực Đồng Nai"
+  },
+  "characteristics": {
+    "terrain": "Đồi núi thấp",
+    "elevation_range": "15-40m",
+    "drainage": "Tốt",
+    "flood_frequency": "Thấp"
+  }
+}
